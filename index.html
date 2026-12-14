@@ -267,12 +267,33 @@
           </div>
           <a class="link-arrow" href="#contact">Demander un exemple <span aria-hidden="true">→</span></a>
         </div>
-        <div class="real-grid">
-          <figure class="real-item"><img src="assets/img/real-web.jpg" alt="Ordinateur affichant du code de site web" loading="lazy" width="800" height="560"><figcaption class="tag">Site web</figcaption></figure>
-          <figure class="real-item"><img src="assets/img/real-design.jpg" alt="Écran avec des logiciels de design graphique" loading="lazy" width="800" height="560"><figcaption class="tag tag-orange">Design</figcaption></figure>
-          <figure class="real-item"><img src="assets/img/real-photo.jpg" alt="Appareil photo professionnel" loading="lazy" width="800" height="560"><figcaption class="tag">Photo</figcaption></figure>
-          <figure class="real-item"><img src="assets/img/real-video.jpg" alt="Montage vidéo sur logiciel" loading="lazy" width="800" height="560"><figcaption class="tag tag-orange">Vidéo</figcaption></figure>
+        <!-- Filtres : chaque bouton montre les réalisations dont data-cat correspond -->
+        <div class="real-filters" role="group" aria-label="Filtrer les réalisations">
+          <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">Tous</button>
+          <button type="button" class="chip" data-filter="web" aria-pressed="false">Sites web</button>
+          <button type="button" class="chip" data-filter="design" aria-pressed="false">Design</button>
+          <button type="button" class="chip" data-filter="photo" aria-pressed="false">Photo</button>
+          <button type="button" class="chip" data-filter="video" aria-pressed="false">Vidéo</button>
         </div>
+        <!-- Pour ajouter une réalisation : copier un bloc <figure>, changer data-cat, l'image, le texte alt et l'étiquette -->
+        <div class="real-grid">
+          <figure class="real-item" data-cat="web"><button type="button" class="real-open" aria-label="Agrandir : Site web"><img src="assets/img/real-web.jpg" alt="Ordinateur affichant du code de site web" loading="lazy" width="800" height="560"></button><figcaption class="tag">Site web</figcaption></figure>
+          <figure class="real-item" data-cat="design"><button type="button" class="real-open" aria-label="Agrandir : Design"><img src="assets/img/real-design.jpg" alt="Écran avec des logiciels de design graphique" loading="lazy" width="800" height="560"></button><figcaption class="tag tag-orange">Design</figcaption></figure>
+          <figure class="real-item" data-cat="photo"><button type="button" class="real-open" aria-label="Agrandir : Photo"><img src="assets/img/real-photo.jpg" alt="Appareil photo professionnel" loading="lazy" width="800" height="560"></button><figcaption class="tag">Photo</figcaption></figure>
+          <figure class="real-item" data-cat="video"><button type="button" class="real-open" aria-label="Agrandir : Vidéo"><img src="assets/img/real-video.jpg" alt="Montage vidéo sur logiciel" loading="lazy" width="800" height="560"></button><figcaption class="tag tag-orange">Vidéo</figcaption></figure>
+        </div>
+        <p class="real-empty" hidden>Aucune réalisation dans cette catégorie pour le moment. <a href="#contact">Demandez-nous un exemple →</a></p>
+
+        <!-- Visionneuse plein écran -->
+        <dialog class="lightbox" id="lightbox" aria-label="Réalisation agrandie">
+          <button type="button" class="lb-close" aria-label="Fermer">×</button>
+          <button type="button" class="lb-nav lb-prev" aria-label="Réalisation précédente">‹</button>
+          <figure class="lb-figure">
+            <img class="lb-img" src="" alt="">
+            <figcaption class="lb-caption"></figcaption>
+          </figure>
+          <button type="button" class="lb-nav lb-next" aria-label="Réalisation suivante">›</button>
+        </dialog>
       </div>
     </div>
   </section>

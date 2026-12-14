@@ -1,3 +1,15 @@
+// Statistiques de visites (GoatCounter, gratuit, sans cookies).
+// Mettre ici le code choisi à l'inscription sur goatcounter.com (ex. 'digiframe').
+// Laisser vide = statistiques désactivées.
+const GOATCOUNTER_CODE = '';
+if (GOATCOUNTER_CODE && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+  const gc = document.createElement('script');
+  gc.async = true;
+  gc.src = 'https://gc.zgo.at/count.js';
+  gc.dataset.goatcounter = 'https://' + GOATCOUNTER_CODE + '.goatcounter.com/count';
+  document.head.appendChild(gc);
+}
+
 // Menu mobile
 const toggle = document.querySelector('.menu-toggle');
 const menu = document.getElementById('menu');
@@ -29,6 +41,105 @@ const updateActive = () => {
 };
 window.addEventListener('scroll', updateActive, { passive: true });
 updateActive();
+
+// Apparition douce des blocs au défilement.
+// Rien n'est caché si le navigateur est ancien ou si le visiteur a demandé moins d'animations.
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if ('IntersectionObserver' in window && !calm) {
+  const groups = ['.services-intro', '.service', '.about-card', '.real-head', '.real-filters', '.real-item',
+    '.section-head', '.sector', '.sectors-more', '.method', '.faq', '.contact-info', '.form'];
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      const el = en.target;
+      el.classList.add('is-visible');
+      io.unobserve(el);
+      // Animation finie : on rend à l'élément ses propres effets (survol…) sans délai
+      const done = (e) => {
+        if (e.target !== el) return; // ignorer les transitions des images à l'intérieur
+        el.removeEventListener('transitionend', done);
+        el.classList.remove('reveal', 'is-visible');
+        el.style.transitionDelay = '';
+      };
+      el.addEventListener('transitionend', done);
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  groups.forEach((sel) => {
+    document.querySelectorAll(sel).forEach((el, i) => {
+      // Ne pas animer ce qui est déjà à l'écran au chargement
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+      el.classList.add('reveal');
+      el.style.transitionDelay = (i % 4) * 90 + 'ms'; // léger décalage dans une même rangée
+      io.observe(el);
+    });
+  });
+}
+
+// Galerie des réalisations : filtres par catégorie + visionneuse plein écran
+const items = [...document.querySelectorAll('.real-item')];
+const chips = [...document.querySelectorAll('.real-filters .chip')];
+const empty = document.querySelector('.real-empty');
+chips.forEach((chip) => chip.addEventListener('click', () => {
+  const f = chip.dataset.filter;
+  chips.forEach((c) => {
+    const on = c === chip;
+    c.classList.toggle('is-active', on);
+    c.setAttribute('aria-pressed', String(on));
+  });
+  let shown = 0;
+  items.forEach((it) => {
+    const ok = f === 'all' || it.dataset.cat === f;
+    it.hidden = !ok;
+    if (ok) shown++;
+  });
+  if (empty) empty.hidden = shown > 0;
+}));
+
+const lb = document.getElementById('lightbox');
+if (lb && typeof lb.showModal === 'function') {
+  const lbImg = lb.querySelector('.lb-img');
+  const lbCap = lb.querySelector('.lb-caption');
+  const prev = lb.querySelector('.lb-prev');
+  const next = lb.querySelector('.lb-next');
+  let list = [];
+  let pos = 0;
+  const show = (i) => {
+    pos = (i + list.length) % list.length;
+    const it = list[pos];
+    const img = it.querySelector('img');
+    lbImg.src = img.currentSrc || img.src;
+    lbImg.alt = img.alt;
+    lbCap.textContent = it.querySelector('figcaption').textContent + ' — ' + img.alt;
+    prev.hidden = next.hidden = list.length < 2;
+  };
+  items.forEach((it) => it.querySelector('.real-open').addEventListener('click', () => {
+    list = items.filter((x) => !x.hidden); // on parcourt seulement la catégorie affichée
+    show(list.indexOf(it));
+    lb.showModal();
+  }));
+  prev.addEventListener('click', () => show(pos - 1));
+  next.addEventListener('click', () => show(pos + 1));
+  lb.querySelector('.lb-close').addEventListener('click', () => lb.close());
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); }); // clic sur le fond = fermer
+  lb.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(pos - 1);
+    if (e.key === 'ArrowRight') show(pos + 1);
+  });
+  // Glisser du doigt sur téléphone
+  let x0 = null;
+  lb.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(pos + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+} else {
+  // Navigateur trop ancien : le clic ouvre simplement l'image
+  items.forEach((it) => it.querySelector('.real-open').addEventListener('click', () => {
+    window.open(it.querySelector('img').src, '_blank', 'noopener');
+  }));
+}
 
 // Année du pied de page
 const year = document.getElementById('year');
