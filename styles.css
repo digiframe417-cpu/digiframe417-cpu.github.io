@@ -232,7 +232,6 @@ svg { flex-shrink: 0; }
 .sector-wide .sector-cta { margin-top: 0; padding-top: 0; }
 .sector-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 .sector-badge { align-self: flex-start; margin: 0 0 8px; padding: 4px 12px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.sector-illus svg { display: block; width: 100%; height: 100%; }
 .sector-transit .sector-body { border-left-color: var(--orange); }
 .sectors-more { text-align: center; margin: 32px 0 0; color: var(--muted); }
 .sectors-more a { color: var(--blue); font-weight: 700; }
