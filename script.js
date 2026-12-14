@@ -47,7 +47,8 @@ updateActive();
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if ('IntersectionObserver' in window && !calm) {
   const groups = ['.services-intro', '.service', '.about-card', '.real-head', '.real-filters', '.real-item',
-    '.section-head', '.sector', '.sectors-more', '.method', '.faq', '.contact-info', '.form'];
+    '.section-head', '.sector', '.sectors-more', '.method', '.faq', '.contact-info', '.form',
+    '.tr-tile', '.tr-card', '.tr-step', '.tr-pack', '.tr-benefit', '.tr-why-box'];
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
       if (!en.isIntersecting) return;
@@ -284,6 +285,21 @@ if (form) {
       btn.innerHTML = label;
     }
   });
+
+  // Boutons « Demander un devis » des secteurs : le message est prérempli avec l'activité du visiteur.
+  // On n'écrase jamais un message que le visiteur a déjà commencé à écrire.
+  let lastPrefill = '';
+  document.querySelectorAll('[data-sector]').forEach((link) => link.addEventListener('click', () => {
+    const msg = form.elements.message;
+    if (msg.value.trim() && msg.value !== lastPrefill) return;
+    lastPrefill = 'Bonjour DIGIFRAME, je gère ' + link.dataset.sector +
+      '. Je souhaite en savoir plus sur vos solutions pour mon activité.\n\nMon besoin : ';
+    msg.value = lastPrefill;
+    msg.classList.remove('invalid');
+    showResult('Message prérempli pour votre activité : complétez-le, puis envoyez par WhatsApp ou par e-mail.');
+    // Après le défilement vers le formulaire, on place le curseur sur « Votre nom »
+    setTimeout(() => form.elements.name.focus({ preventScroll: true }), 700);
+  }));
 
   form.querySelectorAll('input, select, textarea').forEach((field) => {
     field.addEventListener('input', () => field.classList.remove('invalid'));
